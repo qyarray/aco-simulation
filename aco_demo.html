@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ACO Simulation</title>
+
+  <!-- POPPINS FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      color: #4a274f;
+      background: #f7d6e6;
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(255, 255, 255, 0.6) 2%, transparent 8%),
+        radial-gradient(circle at 90% 70%, rgba(255, 255, 255, 0.5) 3%, transparent 10%);
+      background-size: 140px 140px;
+    }
+
+    header {
+      background: #f4b1d7;
+      padding: 18px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border-bottom: 4px solid #e59bc7;
+      color: #4b1f44;
+    }
+
+    h2 {
+      color: #63345d;
+      font-weight: 500;
+      margin-top: 25px;
+    }
+
+    canvas {
+      background: #ffe6f2;
+      margin-top: 25px;
+      border: 3px solid #e7a4cc;
+      border-radius: 10px;
+      box-shadow: 0 0 18px rgba(229, 158, 201, 0.6);
+    }
+
+    #info {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #6a4563;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+  <header>Kyusha Kher [N067] - ACO SIMULATION</header>
+
+  <h2>Ant Colony Optimization - Pastel Pathfinding Simulation</h2>
+
+  <canvas id="sim" width="600" height="400"></canvas>
+  <div id="info">Ants release pheromones to discover the shortest path collectively.</div>
+
+<script>
+const canvas = document.getElementById("sim");
+const ctx = canvas.getContext("2d");
+
+const start = {x:100,y:200};
+const end   = {x:500,y:200};
+
+let pheromones = [];
+let ants = [];
+
+function reset() {
+  pheromones = [];
+  ants = [];
+  for(let i=0;i<100;i++){
+    ants.push({
+      x:start.x,
+      y:start.y,
+      path:[],
+      reached:false
+    });
+  }
+}
+
+function update() {
+  ctx.clearRect(0,0,600,400);
+  
+  // Start Node
+  ctx.fillStyle = "#e6a8cd";
+  ctx.beginPath(); ctx.arc(start.x,start.y,12,0,Math.PI*2); ctx.fill();
+
+  // End Node
+  ctx.fillStyle = "#d894c5";
+  ctx.beginPath(); ctx.arc(end.x,end.y,12,0,Math.PI*2); ctx.fill();
+
+  // Pheromones (soft pastel purple)
+  for(let p of pheromones){
+    ctx.fillStyle="rgba(200,150,220,"+p.strength+")";
+    ctx.fillRect(p.x-2,p.y-2,5,5);
+    p.strength*=0.97;
+  }
+
+  // Move ants
+  ants.forEach(a=>{
+    if(a.reached) return;
+    let angle = Math.atan2(end.y-a.y,end.x-a.x) + (Math.random()-0.5)*0.7;
+    a.x += Math.cos(angle)*2;
+    a.y += Math.sin(angle)*2;
+    a.path.push({x:a.x,y:a.y});
+    if(Math.hypot(a.x-end.x,a.y-end.y)<12){
+      a.reached=true;
+      a.path.forEach(pt=> pheromones.push
